@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+    <title>Yritysesittely</title>
+    <link rel="stylesheet" href="style.css"/>
+</head>
+
+<body>
+    <center>
+
+        <div id="pin-div">
+            <input id="pin" placeholder="pin code" type="password" />
+            <button onclick="checkPin()">login</button>
+        </div>
+
+    <h1 class ="hidden">YRITYSESITTELY</h1>
+
+    <h2 id="welcome">Tervetuloa Lemmikkikauppa Oy:n sivulle.</h2>
+
+    <button class="hidden" onclick="logOut()">Logout</button>
+
+    <div class="hidden" id="sisältö"></div>
+    </center>
+
+    <script>
+
+        const savedPin = localStorage.getItem("pinkoodi")
+        if (savedPin != null && savedPin != undefined) {
+            showElements()
+        }
+
+                    //----------------log out-------------------
+        
+        function logOut() {
+            localStorage.clear()
+            window.location.reload()
+        }
+
+
+                //-------pin koodin tarkistus-------------
+        async function checkPin() {
+        var pin = document.getElementById("pin").value
+        const response = await fetch("http://localhost:3000/api/getpin")
+        const correctPin = await response.json()
+
+        if (pin == correctPin) {
+            // Kirjoittaminen localstorageen
+            localStorage.setItem("pinkoodi", pin)
+            showElements()
+
+            document.getElementById("welcome").style.visibility = "visible"
+
+            setTimeout(() => {
+            document.getElementById("welcome").style.visibility = "hidden"
+            }, 4000)
+         
+         }
+      
+            else {
+                alert ("Väärä pinkoodi.")
+            }
+        }
+            //------------show elements---------------------------
+        function showElements() {
+            var hiddenElements = document.getElementsByClassName("hidden")
+            for (i=0; i < hiddenElements.length; i++){
+            hiddenElements[i].style.visibility = "visible"
+            document.getElementById("pin-div").style.visibility ="hidden"
+            }
+         }
+        
+        
+
+        // -------------------------------Datan haku------------------------
+        async function fetchData() {
+        document.getElementById("sisältö").innerHTML = "<4>Ladataan herkkuja...</h4>"
+
+        var x = `<table><thead><th>Työntekijän nimi</th><th>Titteli</th></thead><tbody>`
+
+        try {
+            const response = await fetch("http://localhost:3000/api/yritysesittely")
+
+            const yritysesittelydata = await response.json()
+
+            await yritysesittelydata.map(h => {
+            x += `<tr><td>${h.name}</td><td>${h.id}</td></tr>`
+            })
+
+            x += `</tbody></table>`
+            document.getElementById("sisältö").innerHTML = x
+
+        }
+        catch (error) {
+            console.error("Error fetching data:", error)
+        }
+
+        }
+
+        fetchData()
+
+    </script>
+
+</body>
+
+</html>
